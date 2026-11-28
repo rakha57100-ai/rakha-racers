@@ -89,7 +89,7 @@ export class Net {
       const last = this.lastSeq.get(id) || 0;
       if (a[0] <= last && last - a[0] < 1000) return;          // duplicate from another broker or out of order
       this.lastSeq.set(id, a[0]);
-      this.emit('state', id, a);
+      { const rp = this.roster.get(id); if (rp) rp.seen = Date.now(); } this.emit('state', id, a);
     } else if (kind === 'go') {
       if (!txt) return;
       let g; try { g = JSON.parse(txt); } catch (e) { return; }
