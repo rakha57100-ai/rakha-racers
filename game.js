@@ -159,6 +159,7 @@ function effects(c, dt) {
 let net = null, isHost = false, roomCode = '', hostSeenAt = 0;
 let lastSend = 0;
 function showMsg(t, ms) { const m = $('msg'); m.textContent = t; if (ms) setTimeout(() => { if (m.textContent === t) m.textContent = ''; }, ms); }
+const audioReady = () => Promise.race([ensureAudio().catch(() => { }), new Promise(r => setTimeout(r, 1200))]);
 async function ensureAudio() { await Sound.init(); Sound.music = S.music; Sound.sfx = S.sfx; Sound.apply(); Sound.startMusic(false); }
 
 function enterRace() {
@@ -171,7 +172,7 @@ function enterRace() {
   tick();
 }
 async function startSolo() {
-  await ensureAudio(); mode = 'solo'; clearCars();
+  await audioReady(); mode = 'solo'; clearCars();
   const slots = [0, 1, 2, 3], mySlot = 3; const names = ['Nitro', 'Blaze', 'Turbo'];
   me = new Car({ id: 'me', name: myName(), ci: S.color, slot: mySlot, local: true }); cars.push(me);
   const free = [0, 1, 2, 3].filter(i => i !== S.color); let k = 0;
@@ -217,7 +218,7 @@ const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const randCode = () => Array.from({ length: 5 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
 function wireNet() {
   net.on('roster', () => { renderLobby(); pruneCars(); }).on('status', n => { if (state === 'lobby' && !$('lobSt').dataset.err) $('lobSt').textContent = n ? '' : 'Connecting...'; })
-    .on('go', g => { if (state === 'lobby') { ensureAudio().then(() => startOnline(g.grid)); } })
+    .on('go', g => { if (state === 'lobby') { audioReady().then(() => startOnline(g.grid)); } })
     .on('state', (id, a) => { const c = cars.find(x => x.id === id); if (!c || !c.remote) return;
       c.tx = a[1]; c.tz = a[2]; c.th = a[3]; c.vx = a[4]; c.vz = a[5]; c.steer = a[6]; c.spin = a[7]; c.lap = a[8]; c.prog = a[9]; c.roll = a[10]; c.pitch = a[11]; c.fin = !!a[12]; c.skid = a[13]; if (a[14]) c.finT = a[14]; c.lastNet = performance.now();
       if (!c.hasNet) { c.x = c.tx; c.z = c.tz; c.h = c.th; c.hasNet = true; } });
@@ -243,7 +244,7 @@ async function openLobby(code, host) {
   $('plist').innerHTML = ''; $('bStart').style.display = host ? 'block' : 'none'; $('bStart').disabled = true; show('sLobby'); history.pushState({ l: 1 }, '');
 }
 async function goOnline(code, host) {
-  const name = myName(); await ensureAudio();
+  const name = myName(); await audioReady();
   if (net) { net.leave(); }
   net = new Net(); wireNet(); const prevState = state;
   openLobby(code, host);
@@ -265,7 +266,7 @@ $('bOnline').onclick = () => { if (ROOM_PARAM) { goOnline(ROOM_PARAM, false); } 
 $('bCreate').onclick = () => goOnline(randCode(), true);
 $('bJoin').onclick = () => { const c = $('codeIn').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length < 4) { $('onSt').textContent = 'Enter the room code your friend shared.'; return; } goOnline(c, false); };
 $('codeIn').oninput = e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); };
-$('bStart').onclick = () => { if (!net || !isHost) return; const list = net.list(); if (list.length < 2) return; const g = net.sendGo(list.map(p => p.id), TOTAL); ensureAudio().then(() => startOnline(g.grid)); };
+$('bStart').onclick = () => { if (!net || !isHost) return; const list = net.list(); if (list.length < 2) return; const g = net.sendGo(list.map(p => p.id), TOTAL); audioReady().then(() => startOnline(g.grid)); };
 $('bLeave').onclick = () => leaveToMenu();
 $('bCopy').onclick = async () => { const u = $('roomLink').textContent; try { await navigator.clipboard.writeText(u); $('bCopy').textContent = 'Copied!'; } catch (e) { $('bCopy').textContent = 'Long-press the link to copy'; } setTimeout(() => $('bCopy').textContent = 'Copy link', 2500); };
 $('bShare').onclick = () => { const u = $('roomLink').textContent; if (navigator.share) navigator.share({ title: 'Rakha Racers', text: 'Join my race! Room ' + roomCode, url: u }).catch(() => { }); else $('bCopy').click(); };
