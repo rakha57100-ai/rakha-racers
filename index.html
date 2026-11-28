@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Rakha Racers - 3D Online Car Game</title>
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#0b0e14;font-family:system-ui,Segoe UI,Arial,sans-serif;color:#fff;touch-action:none}
+  html,body{margin:0;height:100%;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;background:#0b0e14;font-family:system-ui,Segoe UI,Arial,sans-serif;color:#fff;touch-action:none}
   canvas#c{display:block;width:100%;height:100%}
-  #menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(10,14,24,.55),rgba(5,7,12,.92));z-index:10}
-  .card{background:rgba(20,26,40,.92);border:1px solid #2c3750;border-radius:16px;padding:26px 30px;width:min(440px,90vw);box-shadow:0 20px 60px #000a;text-align:center}
+  #menu{position:fixed;inset:0;display:flex;overflow-y:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(ellipse at center,rgba(10,14,24,.55),rgba(5,7,12,.92));z-index:10}
+  .card{margin:auto;background:rgba(20,26,40,.92);border:1px solid #2c3750;border-radius:16px;padding:26px 30px;width:min(440px,90vw);box-shadow:0 20px 60px #000a;text-align:center}
   h1{margin:0 0 4px;font-size:30px;letter-spacing:1px}
   h1 span{color:#ff3b30}
   p.sub{margin:0 0 18px;color:#9fb0cc;font-size:14px}
@@ -29,9 +29,22 @@
   #pos{font-size:34px;font-weight:800;color:#ffd166}
   #mini{position:absolute;left:14px;bottom:14px;width:150px;height:150px;border-radius:12px;background:#0008}
   #net{position:absolute;right:16px;top:14px;font-size:14px;text-align:right;text-shadow:0 2px 6px #000}
-  #msg{position:absolute;top:30%;width:100%;text-align:center;font-size:54px;font-weight:900;text-shadow:0 4px 20px #000;font-style:italic}
-  #touch{position:fixed;inset:auto 0 0 0;height:50%;display:none;z-index:6}
-  .tb{position:absolute;bottom:26px;width:84px;height:84px;border-radius:50%;background:#fff3;border:2px solid #fff6;display:flex;align-items:center;justify-content:center;font-size:34px;user-select:none}
+  #msg{position:absolute;top:30%;width:100%;text-align:center;font-size:clamp(30px,8vw,54px);font-weight:900;text-shadow:0 4px 20px #000;font-style:italic}
+  #touch{position:fixed;inset:0;display:none;z-index:6;pointer-events:none}
+  .tb{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;background:#ffffff30;border:2px solid #fff7;display:flex;align-items:center;justify-content:center;font-size:36px;pointer-events:auto;touch-action:none;color:#fff;backdrop-filter:blur(2px)}
+  .tb.on{background:#ffffff80}
+  #tL{left:max(18px,env(safe-area-inset-left))}#tR{left:calc(max(18px,env(safe-area-inset-left)) + 112px)}
+  #tG{right:max(18px,env(safe-area-inset-right));width:110px;height:110px;background:#3cff8a44}
+  #tB{right:calc(max(18px,env(safe-area-inset-right)) + 126px);width:80px;height:80px;font-size:26px;background:#ff3b3044}
+  #fs{position:absolute;right:12px;top:44px;pointer-events:auto;width:44px;height:44px;border-radius:10px;background:#0007;border:0;color:#fff;font-size:22px;padding:0;margin:0;display:none}
+  #rot{position:absolute;top:60px;width:100%;text-align:center;font-size:15px;color:#ffd166;text-shadow:0 2px 6px #000;display:none}
+  @media (max-height:520px){
+    .card{padding:12px 18px;width:min(420px,92vw)}h1{font-size:22px}p.sub{margin-bottom:8px;font-size:12px}input{padding:8px;margin-bottom:6px}button{padding:9px;font-size:15px}
+    #pos{font-size:22px}#info{font-size:13px;left:10px;top:8px}#speed b{font-size:38px}#speed{right:12px;bottom:8px}#speed small{font-size:12px}
+    #mini{width:100px;height:100px;left:auto;right:12px;bottom:auto;top:88px}
+    .tb{width:80px;height:80px}#tR{left:calc(max(18px,env(safe-area-inset-left)) + 96px)}#tG{width:92px;height:92px}#tB{right:calc(max(18px,env(safe-area-inset-right)) + 108px);width:68px;height:68px}
+    #speed{display:none}
+  }
 </style>
 </head>
 <body>
@@ -43,9 +56,9 @@
   <div id="speed"><b id="kmh">0</b> <small>km/h</small></div>
   <div id="msg"></div>
 </div>
-<div id="touch">
-  <div class="tb" id="tL" style="left:20px">◀</div><div class="tb" id="tR" style="left:120px">▶</div>
-  <div class="tb" id="tB" style="right:120px">■</div><div class="tb" id="tG" style="right:20px;background:#3cff8a55">▲</div>
+<div id="touch"><button id="fs">⛶</button><div id="rot">Rotate your phone sideways for the best view</div>
+  <div class="tb" id="tL">◀</div><div class="tb" id="tR">▶</div>
+  <div class="tb" id="tB">■</div><div class="tb" id="tG">▲</div>
 </div>
 <div id="menu"><div class="card">
   <h1>RAKHA <span>RACERS</span></h1>
@@ -53,16 +66,17 @@
   <input id="name" maxlength="12" placeholder="Your name">
   <div class="colors" id="colors"></div>
   <div id="btns">
-    <button id="bCreate">Create room (invite a friend)</button>
+    <button id="bCreate" disabled>Loading 3D engine...</button>
     <button id="bSolo" class="alt">Practice alone</button>
   </div>
   <div id="linkbox">Send this link to your friend:<code id="link"></code>
     <button id="bCopy" class="alt">Copy link</button>
     <button id="bStart" style="display:none">Start race</button></div>
   <div id="status"></div>
-  <p class="sub" style="margin-top:14px;font-size:12px">W/A/S/D or arrows to drive, Space = handbrake, R = reset to track, C = camera</p>
+  <p class="sub" id="hint" style="margin-top:14px;font-size:12px">W/A/S/D or arrows to drive, Space = handbrake, R = reset to track, C = camera</p>
 </div></div>
 
+<script>window.addEventListener('error',function(e){var s=document.getElementById('status');if(s)s.textContent='Error: '+(e.message||'failed to load. Check your internet and reload.')});</script>
 <script type="importmap">
 {"imports":{
  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -74,6 +88,8 @@ import * as THREE from 'three';
 import {Sky} from 'three/addons/objects/Sky.js';
 
 const $=id=>document.getElementById(id);
+const MOBILE=(matchMedia('(pointer:coarse)').matches)||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||('ontouchstart' in window&&innerWidth<1000);
+if(MOBILE)$('hint').textContent='Use the on-screen buttons: ◀ ▶ to steer, ▲ gas, ■ brake';
 const params=new URLSearchParams(location.search);
 const ROOM=params.get('room');
 const COLORS=['#d4141c','#1c5cff','#ffc400','#19b36b','#ff7a1a','#e8e8ee','#8a2be2'];
@@ -81,7 +97,7 @@ let myColor=COLORS[Math.floor(Math.random()*COLORS.length)];
 const cEl=$('colors');
 COLORS.forEach(c=>{const i=document.createElement('i');i.style.background=c;if(c===myColor)i.className='sel';i.onclick=()=>{myColor=c;[...cEl.children].forEach(x=>x.className='');i.className='sel'};cEl.appendChild(i)});
 $('name').value=localStorage.getItem('rr_name')||'';
-if(ROOM){$('bCreate').textContent='Join friend\'s race';$('bSolo').style.display='none';}
+if(ROOM){$('bSolo').style.display='none';}
 
 /* ---------- monetization scaffold (all OFF: no payment or ad account is connected yet) ---------- */
 const MONETIZATION={
@@ -98,17 +114,21 @@ function purchase(id){if(!MONETIZATION.iap.enabled)return Promise.reject(new Err
 window.RR_MONETIZATION={MONETIZATION,owns,showAd,purchase};
 /* ---------- renderer / scene ---------- */
 const canvas=$('c');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:!MOBILE,powerPreference:'high-performance'})}catch(e){$('status').textContent='Your browser could not start 3D graphics (WebGL). Try Chrome or Safari.';throw e}
+let PR=MOBILE?Math.min(devicePixelRatio,1.25):Math.min(devicePixelRatio,2);
+renderer.setPixelRatio(PR);
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=0.45;
 renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.type=MOBILE?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(62,1,0.1,1500);
-function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
-addEventListener('resize',resize);resize();
+const camera=new THREE.PerspectiveCamera(62,1,0.2,MOBILE?900:1500);
+let baseFov=62,gameStarted=false;
+function resize(){const w=window.innerWidth,h=window.innerHeight;renderer.setPixelRatio(PR);renderer.setSize(w,h,false);camera.aspect=w/h;baseFov=w/h<1?85:62;camera.fov=baseFov;camera.updateProjectionMatrix();
+  const r=$('rot');if(r&&MOBILE&&w/h<1&&gameStarted){r.style.display='block';setTimeout(()=>r.style.display='none',7000)}}
+addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,250));resize();
 
 const sky=new Sky();sky.scale.setScalar(10000);scene.add(sky);
 const sun=new THREE.Vector3();
@@ -116,12 +136,12 @@ const sun=new THREE.Vector3();
  sun.setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-24),THREE.MathUtils.degToRad(140));u.sunPosition.value.copy(sun);}
 const pm=new THREE.PMREMGenerator(renderer);
 scene.environment=pm.fromScene(sky).texture;
-scene.fog=new THREE.Fog(0xb9cde0,150,900);
+scene.fog=new THREE.Fog(0xb9cde0,MOBILE?100:150,MOBILE?600:900);
 scene.add(new THREE.HemisphereLight(0xbfd8ff,0x4a5a3a,0.5));
 const dl=new THREE.DirectionalLight(0xfff0d8,3.2);
 dl.position.copy(sun).multiplyScalar(120);
-dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);
-Object.assign(dl.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:300});
+dl.castShadow=true;dl.shadow.mapSize.set(MOBILE?1024:2048,MOBILE?1024:2048);
+const SH=MOBILE?32:45;Object.assign(dl.shadow.camera,{left:-SH,right:SH,top:SH,bottom:-SH,near:1,far:300});
 dl.shadow.bias=-0.0004;dl.shadow.normalBias=0.04;
 scene.add(dl,dl.target);
 
@@ -190,7 +210,7 @@ for(const [a,b] of [[-HALF-KERB,-HALF],[HALF,HALF+KERB]]){const k=ribbon(a,b,0.0
 {const rnd=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647})();
  const trunkG=new THREE.CylinderGeometry(.3,.45,3,6),leafG=new THREE.ConeGeometry(2.4,6,7);
  const tm=new THREE.MeshStandardMaterial({color:0x5a3d22,roughness:1}),lm=new THREE.MeshStandardMaterial({color:0x2f6b2f,roughness:.9});
- const M=900,T=new THREE.InstancedMesh(trunkG,tm,M),L=new THREE.InstancedMesh(leafG,lm,M),L2=new THREE.InstancedMesh(leafG,lm,M);
+ const M=MOBILE?260:900,T=new THREE.InstancedMesh(trunkG,tm,M),L=new THREE.InstancedMesh(leafG,lm,M),L2=new THREE.InstancedMesh(leafG,lm,M);
  let c=0;const d=new THREE.Object3D();
  while(c<M){const x=(rnd()-.5)*1000,z=(rnd()-.5)*1000;let md=1e9;for(let i=0;i<N;i+=3){const dx=pts[i].x-x,dz=pts[i].z-z;md=Math.min(md,dx*dx+dz*dz)}
   if(md<28*28)continue;const s=.8+rnd()*1.1;
@@ -265,14 +285,20 @@ class Car{
   place(){this.group.position.set(this.x,0.02,this.z);this.group.rotation.set(0,this.h,0);this.car.rotation.set(this.pitch,0,this.roll);
     const u=this.car.userData;if(u.wheels)u.wheels.forEach(w=>{w.rotation.x=this.spin});if(u.front)u.front.forEach(w=>{w.rotation.y=this.steer*.5})}
 }
-let me=null,other=null,running=false,gameStarted=false,raceStart=0,TOTAL=3;
+let me=null,other=null,running=false,raceStart=0,TOTAL=3;
 const keys={};
 addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyR')resetToTrack();if(e.code==='KeyC')camMode=(camMode+1)%3;if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault()});
 addEventListener('keyup',e=>keys[e.code]=false);
 const touch={l:0,r:0,b:0,g:0};
-function bindT(id,k){const el=$(id);const on=e=>{e.preventDefault();touch[k]=1};const off=e=>{e.preventDefault();touch[k]=0};['touchstart','mousedown'].forEach(ev=>el.addEventListener(ev,on));['touchend','touchcancel','mouseup','mouseleave'].forEach(ev=>el.addEventListener(ev,off))}
+function bindT(id,k){const el=$(id);const on=e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}touch[k]=1;el.classList.add('on');if(navigator.vibrate&&0)navigator.vibrate(5)};
+  const off=e=>{e.preventDefault();touch[k]=0;el.classList.remove('on')};
+  el.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,off));el.addEventListener('contextmenu',e=>e.preventDefault())}
 bindT('tL','l');bindT('tR','r');bindT('tB','b');bindT('tG','g');
-if('ontouchstart' in window)$('touch').style.display='block';
+document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+$('fs').onclick=()=>{try{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen).call(d)}catch(e){}};
+if(MOBILE)$('fs').style.display='block';
+function mobileEnter(){if(!MOBILE)return;try{const d=document.documentElement;const p=(d.requestFullscreen||d.webkitRequestFullscreen);if(p){const r=p.call(d);if(r&&r.then)r.then(()=>screen.orientation?.lock?.('landscape').catch(()=>{})).catch(()=>{})}}catch(e){}}
 let camMode=0;
 function nearest(x,z,hint){let bi=0,bd=1e12;for(let i=0;i<N;i++){const dx=pts[i].x-x,dz=pts[i].z-z,d=dx*dx+dz*dz;if(d<bd){bd=d;bi=i}}
   const n=norms[bi];const lat=(x-pts[bi].x)*n.x+(z-pts[bi].z)*n.z;return {i:bi,d:Math.sqrt(bd),lat}}
@@ -283,7 +309,7 @@ function resetToTrack(){if(!me)return;const nr=nearest(me.x,me.z);const p=pts[nr
 /* audio */
 let actx,osc,gain;
 function startAudio(){try{actx=new (window.AudioContext||window.webkitAudioContext)();osc=actx.createOscillator();osc.type='sawtooth';gain=actx.createGain();gain.gain.value=0.025;
-  const f=actx.createBiquadFilter();f.type='lowpass';f.frequency.value=700;osc.connect(f);f.connect(gain);gain.connect(actx.destination);osc.start()}catch(e){}}
+  const f=actx.createBiquadFilter();f.type='lowpass';f.frequency.value=700;osc.connect(f);f.connect(gain);gain.connect(actx.destination);osc.start();actx.resume&&actx.resume()}catch(e){}}
 
 /* ---------- networking (PeerJS / WebRTC, free public broker) ---------- */
 let peer=null,conn=null,isHost=false,netStatus='';
@@ -297,21 +323,22 @@ function hello(){return {t:'hi',name:me.name,color:me.color}}
 function onData(d){
   if(d.t==='hi'){if(!other){other=new Car(d.color,d.name);} else {other.name=d.name;other.setColor(d.color)}other.hasState=false;
     const s=gridPos(isHost?1:0);other.x=s.x;other.z=s.z;other.h=s.h;other.place();
-    if(isHost){$('bStart').style.display='block';setStatus('Friend connected: '+d.name+'. Press Start race.')}}
+    if(isHost){$('bStart').style.display='block';let n=5;setStatus('Friend connected: '+d.name+'. Starting in '+n+'...');
+      const iv=setInterval(()=>{if(gameStarted){clearInterval(iv);return}n--;if(n<=0){clearInterval(iv);if(conn&&conn.open){conn.send({t:'go'});beginRace()}}else setStatus('Friend connected: '+d.name+'. Starting in '+n+'...')},1000)}}
   else if(d.t==='s'&&other){other.tx=d.x;other.tz=d.z;other.th=d.h;other.vx=d.vx;other.vz=d.vz;other.steer=d.st;other.spin=d.sp;other.lap=d.lap;other.prog=d.pr;other.roll=d.rl;other.pitch=d.pi;other.finished=d.fi;other.lastNet=performance.now();
     if(!other.hasState){other.x=d.x;other.z=d.z;other.h=d.h;other.hasState=true}}
   else if(d.t==='go'){beginRace()}
   else if(d.t==='bye'){showMsg('Friend left',2000)}
 }
 function setupConn(c){conn=c;
-  c.on('open',()=>{setStatus('Connected!');$('net').textContent='Online: connected';c.send(hello());if(!isHost){setStatus('Connected. Waiting for host to start...')}});
+  c.on('open',()=>{setStatus('Connected!');$('net').textContent='Online: connected';c.send(hello());if(!isHost){setStatus('Connected! Waiting for the host to start the race...')}});
   c.on('data',onData);
   c.on('close',()=>{$('net').textContent='Friend disconnected';if(other){scene.remove(other.group);other=null}conn=null});
   c.on('error',e=>setStatus('Connection error: '+e.type))}
 function createPeer(id){return new Promise((res,rej)=>{const p=new Peer(id,ICE);p.on('open',()=>res(p));p.on('error',e=>rej(e));setTimeout(()=>rej({type:'timeout'}),12000)})}
 
 async function boot(mode){
-  startAudio();
+  startAudio();mobileEnter();
   const name=myName();await modelReady;
   me=new Car(myColor,name);
   const s=gridPos(0);me.x=s.x;me.z=s.z;me.h=s.h;
@@ -339,6 +366,7 @@ async function boot(mode){
     me.x=gridPos(1).x;me.z=gridPos(1).z;
   }
 }
+$('bCreate').disabled=false;$('bCreate').textContent=ROOM?'Join friend\'s race':'Create room (invite a friend)';
 $('bCreate').onclick=()=>boot(ROOM?'join':'host');
 $('bSolo').onclick=()=>boot('solo');
 $('bStart').onclick=()=>{if(conn&&conn.open)conn.send({t:'go'});beginRace()};
@@ -347,7 +375,7 @@ $('bCopy').onclick=()=>{};
 function showMsg(t,ms){const m=$('msg');m.textContent=t;if(ms)setTimeout(()=>{if(m.textContent===t)m.textContent=''},ms)}
 async function beginRace(solo){
   if(gameStarted)return;gameStarted=true;
-  $('menu').style.display='none';$('hud').style.display='block';
+  $('menu').style.display='none';$('hud').style.display='block';if(MOBILE||'ontouchstart' in window)$('touch').style.display='block';resize();
   const s=gridPos(isHost||solo?0:1);me.x=s.x;me.z=s.z;me.h=s.h;me.vx=me.vz=0;me.lap=0;
   if(other){const o=gridPos(isHost?1:0);other.x=o.x;other.z=o.z}
   running=false;
@@ -417,7 +445,7 @@ function updateCam(dt,vf){
   if(!camInit||camMode===2){camPos.copy(target);camInit=true}else camPos.lerp(target,Math.min(1,dt*(camMode===0?5:9)));
   camera.position.copy(camPos);
   camLook.set(c.x+fx*(camMode===2?20:6),camMode===2?1.1:1.2,c.z+fz*(camMode===2?20:6));camera.lookAt(camLook);
-  camera.fov+=((62+Math.min(18,sp*.28))-camera.fov)*dt*3;camera.updateProjectionMatrix();
+  camera.fov+=((baseFov+Math.min(18,sp*.28))-camera.fov)*dt*3;camera.updateProjectionMatrix();
   dl.position.set(c.x+sun.x*120,sun.y*120,c.z+sun.z*120);dl.target.position.set(c.x,0,c.z);
 }
 /* ---------- HUD ---------- */
@@ -439,9 +467,12 @@ function hud(vf){$('kmh').textContent=Math.round(Math.abs(vf)*3.6);
 }
 
 /* ---------- loop ---------- */
-let last=performance.now(),vfNow=0;
+let last=performance.now(),vfNow=0,fAcc=0,fN=0,qLevel=0;
+function adaptQuality(dt){fAcc+=dt;fN++;if(fAcc<2.5)return;const fps=fN/fAcc;fAcc=0;fN=0;if(!gameStarted)return;
+  if(fps<30&&PR>0.5){PR=Math.max(0.5,PR*0.8);resize()}
+  else if(fps<22&&renderer.shadowMap.enabled&&PR<=0.7){renderer.shadowMap.enabled=false;dl.castShadow=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}}
 function loop(){requestAnimationFrame(loop);
-  const now=performance.now();let dt=Math.min(.05,(now-last)/1000);last=now;
+  const now=performance.now();let dt=Math.min(.05,(now-last)/1000);adaptQuality((now-last)/1000);last=now;
   if(me&&gameStarted){vfNow=step(dt);me.place();if(other){updateOther(dt);other.place()}updateCam(dt,vfNow);hud(vfNow);drawMini()}
   else{ // menu orbit
     const t=now/6000;camera.position.set(pts[0].x+Math.cos(t)*18,5,pts[0].z+Math.sin(t)*18);camera.lookAt(pts[0].x,1,pts[0].z);
